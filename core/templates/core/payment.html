@@ -1,0 +1,74 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Payment - {{ pet.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white text-center">
+                    <h3>Complete Your Purchase</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            {% if pet.image %}
+                                <img src="{{ pet.image.url }}" 
+                                alt="{{ pet.name }}"
+                                class="img-fluid rounded" 
+                                style="max-height: 200px;">
+                            {% else %}
+                                <div class="bg-light border rounded d-flex align-items-center justify-content-center" style="height: 200px;">
+                                    <span class="text-muted">No Image</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h4>{{ pet.name }}</h4>
+                            <p><strong>Type:</strong> {{ pet.pet_type|title }}</p>
+                            <p><strong>Breed:</strong> {{ pet.breed|default:"N/A" }}</p>
+                            <p><strong>Vendor:</strong> {{ pet.vendor.username }}</p>
+                            <hr>
+                            <h3 class="text-success">Total: ${{ pet.price }}</h3>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-3 bg-light rounded">
+                        <h5>Payment Method</h5>
+
+                        <!-- FIXED: added id, name, for attributes -->
+                        <div class="form-check">
+                            <input 
+                                class="form-check-input" 
+                                type="radio" 
+                                id="payment_method_card"
+                                name="payment_method"
+                                value="card"
+                                checked
+                            >
+                            <label class="form-check-label" for="payment_method_card">
+                                Credit/Debit Card (Stripe)
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 text-center">
+                        <a href="{% url 'payment_success' pet.pk %}" class="btn btn-success btn-lg px-5">
+                            Pay ${{ pet.price }} Now
+                        </a>
+                        <a href="{% url 'pet_detail' pet.pk %}" class="btn btn-secondary btn-lg px-5 ms-2">
+                            Back to Pet
+                        </a>
+                    </div>
+
+                    <div class="mt-3 text-center text-muted small">
+                        Secured by Stripe • Instant delivery after payment
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

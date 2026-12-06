@@ -1,0 +1,252 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Profile - PetHub{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <!-- PROFILE CARD -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h3 class="mb-0">
+                <i class="bi bi-person-circle me-2"></i>
+                Profile: {{ user.username }} ({{ profile.role|title }})
+            </h3>
+            <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                <i class="bi bi-pencil-square"></i> Edit Profile
+            </button>
+        </div>
+
+        <div class="card-body">
+            <p><strong><i class="bi bi-file-text"></i> Bio:</strong> {{ profile.bio|default:"Not set" }}</p>
+
+            <p><strong><i class="bi bi-geo-alt"></i> Address:</strong> {{ profile.address|default:"Not set" }}</p>
+
+            <p><strong><i class="bi bi-telephone"></i> Phone:</strong> {{ profile.phone|default:"Not set" }}</p>
+
+            <a href="{% url 'change_password' %}" class="btn btn-outline-primary btn-sm mt-2">
+                <i class="bi bi-key-fill"></i> Change Password
+            </a>
+        </div>
+    </div>
+
+    <!-- DOCTOR APPOINTMENTS -->
+    {% if profile.role == 'doctor' and appointments %}
+    <div class="card shadow mb-4">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0"><i class="bi bi-calendar-check"></i> Appointments Booked</h4>
+        </div>
+
+        <div class="card-body">
+            <ul class="list-group">
+            {% for apt in appointments %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+
+                    <div>
+                        <strong><i class="bi bi-heart-pulse"></i> {{ apt.pet.name }}</strong>
+                        <small>by {{ apt.customer.username }}</small><br>
+
+                        <small class="text-muted">
+                            <i class="bi bi-clock"></i>
+                            {{ apt.appointment_date|date:"M d, Y H:i" }}
+                        </small>
+
+                        {% if apt.status == 'cancelled' %}
+                            <span class="badge bg-danger ms-2"><i class="bi bi-x-circle"></i> Cancelled</span>
+                        {% elif apt.is_rescheduled %}
+                            <span class="badge bg-info ms-2"><i class="bi bi-arrow-repeat"></i> Rescheduled</span>
+                        {% elif apt.status == 'confirmed' %}
+                            <span class="badge bg-success ms-2"><i class="bi bi-check-circle"></i> Confirmed</span>
+                        {% else %}
+                            <span class="badge bg-warning ms-2"><i class="bi bi-hourglass-split"></i> Pending</span>
+                        {% endif %}
+                    </div>
+
+                    <div>
+
+                        <a href="{% url 'chat_room' apt.id %}" class="btn btn-sm btn-info me-1">
+                            <i class="bi bi-chat-dots"></i> Chat
+                        </a>
+
+                        {% if apt.status != 'cancelled' %}
+                            <form action="{% url 'cancel_appointment' apt.pk %}" method="post" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-x-circle"></i> Cancel
+                                </button>
+                            </form>
+
+                            <form action="{% url 'reschedule_appointment' apt.pk %}" method="post" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-primary ms-1">
+                                    <i class="bi bi-calendar-event"></i> Reschedule
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+
+                </li>
+            {% empty %}
+                <p class="text-muted">No appointments yet.</p>
+            {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- CUSTOMER APPOINTMENTS -->
+    {% if profile.role == 'customer' and appointments %}
+    <div class="card shadow mb-4">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0"><i class="bi bi-calendar-event"></i> Your Appointments</h4>
+        </div>
+
+        <div class="card-body">
+            <ul class="list-group">
+            {% for apt in appointments %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+
+                    <div>
+                        <strong><i class="bi bi-person-vcard"></i> Dr. {{ apt.doctor.username }}</strong>
+                        for <strong>{{ apt.pet.name }}</strong><br>
+
+                        <small class="text-muted">
+                            <i class="bi bi-clock"></i>
+                            {{ apt.appointment_date|date:"M d, Y H:i" }} | {{ apt.description }}
+                        </small>
+                    </div>
+
+                    <div class="text-end">
+
+                        {% if apt.status == 'cancelled' %}
+                            <span class="badge bg-danger">Cancelled</span>
+
+                        {% elif apt.status == 'rescheduled' %}
+                            <span class="badge bg-info">Rescheduled</span>
+
+                        {% elif apt.status == 'confirmed' %}
+                            <span class="badge bg-success">Confirmed</span>
+
+                        {% else %}
+                            <span class="badge bg-warning">Pending</span>
+                        {% endif %}
+
+                        <a href="{% url 'chat_room' apt.id %}"
+                           class="btn btn-sm btn-info ms-2">
+                            <i class="bi bi-chat-dots"></i> Chat
+                        </a>
+
+                    </div>
+
+                </li>
+            {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- VENDOR SOLD -->
+    {% if profile.role == 'vendor' and sold_pets %}
+    <div class="card shadow mb-4">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0"><i class="bi bi-bag-check"></i> Pets Sold</h4>
+        </div>
+
+        <div class="card-body">
+            <ul class="list-group">
+            {% for order in sold_pets %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-paw"></i> <strong>{{ order.pet.name }}</strong> → {{ order.customer.username }}</span>
+                    <span class="badge bg-success">${{ order.total_price }}</span>
+                </li>
+            {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- CUSTOMER ORDERS -->
+    {% if profile.role == 'customer' and orders %}
+    <div class="card shadow mb-4">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0"><i class="bi bi-bag"></i> Your Orders</h4>
+        </div>
+
+        <div class="card-body">
+            <ul class="list-group">
+            {% for order in orders %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong><i class="bi bi-box-seam"></i> {{ order.pet.name }}</strong><br>
+                        <small class="text-muted">Ordered on: {{ order.created_at|date:"M d, Y" }}</small>
+                    </div>
+
+                    <div>
+                        <span class="badge bg-success">${{ order.total_price }}</span>
+
+                        <a href="{% url 'adoption_certificate' order.id %}" class="btn btn-sm btn-primary ms-2">
+                            <i class="bi bi-file-earmark-arrow-down"></i> Certificate
+                        </a>
+                    </div>
+
+                </li>
+            {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if profile.role == 'customer' %}
+    <div class="text-center mb-4">
+        <a href="{% url 'appointment_create' %}" class="btn btn-primary btn-lg px-5">
+            <i class="bi bi-calendar-plus"></i> Book Appointment
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- MODAL -->
+<div class="modal fade" id="editProfileModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="update_profile" value="1">
+
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-pencil-square"></i> Edit Profile</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+                        <label for="bio" class="form-label">Bio</label>
+                        <textarea id="bio" name="bio" class="form-control" rows="3">{{ profile.bio }}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Phone</label>
+                        <input id="phone" type="text" name="phone" class="form-control" value="{{ profile.phone }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Address</label>
+                        <input id="address" type="text" name="address" class="form-control" value="{{ profile.address }}">
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

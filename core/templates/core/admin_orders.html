@@ -1,0 +1,119 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<h1>All Orders</h1>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Pet</th>
+            <th>Quantity</th>
+            <th>Total Price</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for o in orders %}
+        <tr>
+            <td>{{ o.id }}</td>
+            <td>{{ o.customer.username }}</td>
+            <td>{{ o.pet.name }}</td>
+            <td>{{ o.quantity }}</td>
+            <td>{{ o.total_price }}</td>
+            <td>{{ o.status }}</td>
+            <td>{{ o.created_at }}</td>
+
+            <td>
+
+                <!-- DELETE BUTTON -->
+                <form action="{% url 'admin_order_delete' o.id %}"
+                      method="post"
+                      style="display:inline; background:none; border:none; padding:0; margin:0;">
+                    {% csrf_token %}
+                    <button id="delete-btn-{{o.id}}" type="submit"
+                            class="btn btn-danger btn-sm"
+                            onclick="return confirm('Are you sure you want to delete this order?');">
+                        Delete
+                    </button>
+                </form>
+
+                <button id="edit-btn-{{o.id}}"
+                        class="btn btn-primary btn-sm ms-1"
+                        onclick="openOrderEdit('{{ o.id }}',
+                                               '{{ o.quantity }}',
+                                               '{{ o.total_price }}',
+                                               '{{ o.status }}')">
+                    Edit
+                </button>
+
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+
+<!-- EDIT ORDER POPUP -->
+<div id="editOrderBox" style="
+    display:none;
+    position:fixed;
+    top:20%;
+    left:35%;
+    width:350px;
+    background:white;
+    padding:20px;
+    border-radius:8px;
+    box-shadow:0 0 10px rgba(0,0,0,0.5);
+    z-index:9999;
+">
+    <h3>Edit Order</h3>
+
+    <form method="post" action="" id="editOrderForm">
+        {% csrf_token %}
+
+        <label for="order_quantity">Quantity:</label>
+        <input type="number" class="form-control" id="order_quantity" name="quantity">
+
+        <label for="order_total_price">Total Price:</label>
+        <input type="number" class="form-control" id="order_total_price" name="total_price">
+
+        <label for="order_status">Status:</label>
+        <select class="form-control" id="order_status" name="status">
+            <option value="pending">Pending</option>
+            <option value="completed">Completed</option>
+        </select>
+
+        <br>
+        <button class="btn btn-success btn-sm">Save</button>
+        <button type="button"
+                class="btn btn-secondary btn-sm"
+                onclick="closeOrderEdit()">
+            Cancel
+        </button>
+    </form>
+</div>
+
+
+<script>
+function openOrderEdit(id, qty, price, status) {
+    document.getElementById("editOrderBox").style.display = "block";
+    document.getElementById("order_quantity").value = qty;
+    document.getElementById("order_total_price").value = price;
+    document.getElementById("order_status").value = status;
+
+    // IMPORTANT FIX → use Django URL, sonar-safe
+    document.getElementById("editOrderForm").action =
+        "{% url 'admin_order_edit' 0 %}".replace("0", id);
+}
+
+function closeOrderEdit() {
+    document.getElementById("editOrderBox").style.display = "none";
+}
+</script>
+
+{% endblock %}

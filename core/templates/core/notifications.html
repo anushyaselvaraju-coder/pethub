@@ -1,0 +1,22 @@
+{% extends "core/base.html" %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3>Your Notifications</h3>
+    <div class="list-group">
+
+        {% for n in notifications %}
+        <a class="list-group-item list-group-item-action {% if not n.is_read %}fw-bold{% endif %}"
+           href="{% if n.url %}{{ n.url }}{% else %}#{% endif %}">
+            {{ n.message }}  
+            <br>
+            <small class="text-muted">{{ n.created_at|timesince }} ago</small>
+        </a>
+        {% empty %}
+        <p>No notifications found.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

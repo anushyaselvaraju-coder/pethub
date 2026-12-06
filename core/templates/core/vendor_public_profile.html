@@ -1,0 +1,67 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Vendor Profile - {{ vendor.username }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="card shadow p-4">
+        <h2 class="mb-3">Vendor: {{ vendor.username }}</h2>
+        <p><strong>Email:</strong> {{ vendor.email }}</p>
+
+        {% if vendor_profile %}
+
+            {% if vendor_profile.phone %}
+                <p><strong>Phone:</strong> {{ vendor_profile.phone }}</p>
+            {% endif %}
+
+            {% if vendor_profile.address %}
+                <p><strong>Address:</strong> {{ vendor_profile.address }}</p>
+            {% endif %}
+
+            {% if vendor_profile.bio %}
+                <p><strong>Bio:</strong> {{ vendor_profile.bio }}</p>
+            {% endif %}
+
+            {% if not vendor_profile.phone and not vendor_profile.address and not vendor_profile.bio %}
+                <p class="text-muted">No additional profile details available.</p>
+            {% endif %}
+
+        {% else %}
+            <p class="text-muted">No additional profile details available.</p>
+        {% endif %}
+    </div>
+
+    <h3 class="mt-4">Pets Listed by This Vendor</h3>
+
+    <div class="row">
+        {% for pet in pets %}
+            <div class="col-md-4 mt-3">
+                <div class="card shadow-sm">
+
+                    {% if pet.image %}
+                        <img src="{{ pet.image.url }}" class="card-img-top" alt="{{ pet.name }}">
+                    {% endif %}
+
+                    <div class="card-body">
+                        <h5 class="card-title">{{ pet.name }}</h5>
+                        <p class="card-text">
+                            <strong>Price:</strong> ${{ pet.price }}<br>
+                            <strong>Type:</strong> {{ pet.pet_type }}
+                        </p>
+
+                        <a href="{% url 'pet_detail' pet.id %}" class="btn btn-primary btn-sm">
+                            View Pet
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        {% empty %}
+            <p class="mt-3">This vendor has no pets listed currently.</p>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

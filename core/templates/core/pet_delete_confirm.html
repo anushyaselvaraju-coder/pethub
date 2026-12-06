@@ -1,0 +1,74 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Delete {{ pet.name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 50px auto; padding: 20px;">
+    
+    <!-- Header Blue -->
+    <div style="
+        background: #007bff;
+        color: #f8f9fa;
+        padding: 15px;
+        border-radius: 10px 10px 0 0;
+        text-align: center;
+        font-size: 22px;
+        font-weight: bold;">
+        Delete Pet
+    </div>
+
+    <div style="
+        background: white;
+        border-radius: 0 0 10px 10px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        padding: 25px;
+        text-align: center;">
+        
+        <h3>Are you sure you want to delete:</h3>
+        <h2 style="color: #007bff; font-weight: bold;">{{ pet.name }}</h2>
+
+        {% if pet.image %}
+            <img src="{{ pet.image.url }}" alt="{{ pet.name }}">
+             style="width: 280px; height: auto; border-radius: 10px; margin: 20px 0;" />
+        {% endif %}
+
+        <p style="color: #666; font-size: 15px;">
+            This action cannot be undone. The pet listing will be permanently removed.
+        </p>
+
+        <form method="POST" style="margin-top: 20px;">
+            {% csrf_token %}
+            
+            <!-- Blue Delete Button -->
+            <button type="submit" 
+                style="
+                    background: #007bff;
+                    color: #f8f9fa;
+                    padding: 12px 22px;
+                    border: none;
+                    border-radius: 8px;
+                    font-size: 16px;
+                    font-weight: bold;
+                    margin-right: 10px;
+                    cursor: pointer;">
+                Yes, Delete
+            </button>
+
+            <!-- Cancel Button (light blue) -->
+            <a href="{% url 'pet_detail' pet.pk %}"
+               style="
+                    background: #e6f0ff;
+                    color: #0056b3;
+                    padding: 12px 22px;
+                    border-radius: 8px;
+                    font-size: 16px;
+                    font-weight: bold;
+                    text-decoration: none;">
+                Cancel
+            </a>
+
+        </form>
+    </div>
+</div>
+{% endblock %}

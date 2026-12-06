@@ -1,0 +1,53 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Payment - {{ pet.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5" style="max-width: 600px;">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4>Complete Your Payment</h4>
+        </div>
+        
+        <div class="card-body">
+            <h5>{{ pet.name }}</h5>
+            <p><strong>Price:</strong> ${{ pet.price }}</p>
+
+            <hr>
+            <h5>Select Payment Method</h5>
+
+            <!-- IMPORTANT: separate POST directly to confirm order -->
+            <form action="{% url 'confirm_order' pet.pk %}" method="post">
+                {% csrf_token %}
+
+                <div class="form-check mt-3">
+                    <input class="form-check-input" type="radio" name="payment" id="pay_card" value="card" checked>
+                    <label class="form-check-label" for="pay_card">
+                        Credit / Debit Card
+                    </label>
+                </div>
+
+                <div class="form-check mt-2">
+                    <input class="form-check-input" type="radio" name="payment" id="pay_upi" value="upi">
+                    <label class="form-check-label" for="pay_upi">
+                        UPI / Wallet
+                    </label>
+                </div>
+
+                <div class="form-check mt-2">
+                    <input class="form-check-input" type="radio" name="payment" id="pay_netbank" value="netbanking">
+                    <label class="form-check-label" for="pay_netbank">
+                        Net Banking
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100 mt-4 btn-lg">
+                    Pay Now
+                </button>
+            </form>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

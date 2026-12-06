@@ -1,0 +1,52 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="hero-section position-relative overflow-hidden">
+    <div class="animated-bg"></div>
+
+    <div class="container position-relative text-center py-5">
+
+        <!-- UPDATED: text-white removed, blue color added -->
+        <h1 class="display-4 fw-bold mb-3" style="color:#007bff;">
+            Welcome to PetHub 
+        </h1>
+
+        <!-- UPDATED: text-light removed, blue color added -->
+        <p class="lead mb-4" style="color:#007bff;">
+            Find your perfect pet companion today!
+        </p>
+
+        <!-- Primary button kept the same -->
+        <a href="{% url 'pet_list' %}" 
+           class="btn btn-primary btn-lg"
+           style="background:#007bff; border:none; padding:14px 32px; font-size:20px; border-radius:8px;">
+            Browse All type of Pets
+        </a>
+
+    </div>
+</div>
+
+<!-- Your existing inline styles kept as-is -->
+<style>
+    .hero-section {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .animated-bg {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: url("{% static 'images/pet.jpeg' %}") center/cover no-repeat;
+        background-size: cover;
+        z-index: -1;
+    }
+
+    @keyframes zoom {
+        0% { transform: scale(1); }
+        100% { transform: scale(1.1); }
+    }
+</style>
+{% endblock %}

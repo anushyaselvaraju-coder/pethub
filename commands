@@ -1,0 +1,18 @@
+cd pethub
+source env/bin/activate
+python manage.py runserver 8080
+
+
+git add .
+git commit -m "total commit"
+git push -u origin main
+
+anushyaselvaraju-coder
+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
+
+coverage run manage.py test
+pip install -r requirements.txt
+pip install pylint
+pip install pytest pytest-django pytest-cov
+pip install awsebcli --upgrade
+pip install awscli --upgrade

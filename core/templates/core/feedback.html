@@ -1,0 +1,40 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Give Feedback{% endblock %}
+
+{% block content %}
+<div class="container mt-5" style="max-width: 600px;">
+  <div class="card shadow p-4">
+    <h3 class="text-center mb-3">Rate Your Purchase</h3>
+
+    <p><strong>Pet:</strong> {{ pet.name }}</p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <label for="rating" class="form-label">Rating:</label>
+      <select id="rating" name="rating" class="form-select mb-3" required>
+        <option value="">Select</option>
+        <option value="1">★ 1 Star</option>
+        <option value="2">★★ 2 Stars</option>
+        <option value="3">★★★ 3 Stars</option>
+        <option value="4">★★★★ 4 Stars</option>
+        <option value="5">★★★★★ 5 Stars</option>
+      </select>
+
+      <label for="comment" class="form-label">Comment:</label>
+      <textarea
+        id="comment"
+        name="comment"
+        class="form-control mb-3"
+        rows="4"
+        maxlength="500"
+        placeholder="Write your feedback..."
+      ></textarea>
+
+      <button type="submit" class="btn btn-primary w-100">Submit Feedback</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

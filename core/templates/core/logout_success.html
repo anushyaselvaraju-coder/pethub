@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Logged Out</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: #f5f5f5;
+            font-family: Arial, sans-serif;
+        }
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .tick {
+            font-size: 70px;
+            color: #28a745;
+        }
+        .message {
+            font-size: 22px;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        a {
+            margin-top: 20px;
+            display: inline-block;
+            padding: 10px 25px;
+            background: #007bff;
+            text-decoration: none;
+            color: #f8f9fa;
+            border-radius: 10px;
+        }
+        a:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="tick">✔</div>
+        <div class="message">You’ve been logged out successfully</div>
+        <a href="{% url 'login' %}">Go to Login</a>
+    </div>
+</body>
+</html>

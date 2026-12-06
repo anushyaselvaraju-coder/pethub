@@ -1,0 +1,15 @@
+env/
+venv/
+__pycache__/
+*.pyc
+
+# Elastic Beanstalk Files
+.elasticbeanstalk/*
+!.elasticbeanstalk/*.cfg.yml
+!.elasticbeanstalk/*.global.yml
+
+db.sqlite3
+.coverage
+.env
+__pycache__/
+*.pyc

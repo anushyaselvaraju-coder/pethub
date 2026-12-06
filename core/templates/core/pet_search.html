@@ -1,0 +1,31 @@
+{% extends "core/base.html" %}
+{% block content %}
+
+<h2>Search Results for "{{ query }}"</h2>
+
+{% if results %}
+    <ul>
+        {% for pet in results %}
+            <li>
+                <a href="{% url 'pet_detail' pet.pk %}">
+                    {{ pet.name }} ({{ pet.pet_type|title }})
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>No pets found.</p>
+{% endif %}
+
+<hr><br>
+
+{% if recommendations %}
+<h3>Recommended Foods for "{{ query|title }}"</h3>
+<ul>
+    {% for item in recommendations %}
+        <li>{{ item }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+
+{% endblock %}

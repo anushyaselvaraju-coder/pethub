@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Invoice {{ invoice.invoice_number }}</title>
+</head>
+<body>
+
+<h2>Invoice #{{ invoice.invoice_number }}</h2>
+
+<p><strong>Customer:</strong> {{ invoice.customer.username }}</p>
+<p><strong>Pet:</strong> {{ invoice.pet.name }}</p>
+<p><strong>Price:</strong> ${{ invoice.amount }}</p>
+<p><strong>Date:</strong> {{ invoice.date_created|date:"Y-m-d" }}</p>
+
+<hr>
+
+<h3>Payment Successful ✔</h3>
+
+<br>
+
+<a href="{% url 'download_invoice_pdf' invoice.invoice_number %}">
+    Download Invoice PDF
+</a>
+
+</body>
+</html>

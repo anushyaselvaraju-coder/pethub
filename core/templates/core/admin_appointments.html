@@ -1,0 +1,126 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<h1>All Appointments</h1>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Customer</th>
+            <th>Pet</th>
+            <th>Doctor</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Description</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for a in appointments %}
+        <tr>
+            <td>{{ a.id }}</td>
+            <td>{{ a.customer.username }}</td>
+            <td>{{ a.pet.name }}</td>
+            <td>{{ a.doctor.username }}</td>
+            <td>{{ a.appointment_date }}</td>
+            <td>{{ a.status }}</td>
+            <td>{{ a.description }}</td>
+
+            <td>
+                <!-- DELETE BUTTON -->
+                <form action="{% url 'admin_appointment_delete' a.id %}"
+                      method="post"
+                      style="display:inline; background:none; border:none; padding:0; margin:0;">
+                    {% csrf_token %}
+                    <button id="delete-btn-{{a.id}}"
+                            type="submit"
+                            class="btn btn-danger btn-sm"
+                            style="padding:5px 12px; font-size:14px; border-radius:5px;"
+                            onclick="return confirm('Delete this appointment?');">
+                        Delete
+                    </button>
+                </form>
+
+                <!-- EDIT BUTTON -->
+                <button id="edit-btn-{{a.id}}"
+                        class="btn btn-primary btn-sm ms-1"
+                        style="padding:5px 12px; font-size:14px; border-radius:5px;"
+                        onclick="openAppointmentEdit('{{ a.id }}',
+                                                    '{{ a.appointment_date }}',
+                                                    '{{ a.status }}',
+                                                    `{{ a.description }}`)">
+                    Edit
+                </button>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+
+<!-- EDIT POPUP -->
+<div id="editAppointmentBox" style="
+    display:none;
+    position:fixed;
+    top:10%; 
+    left:50%;
+    transform:translateX(-50%);
+    width:380px;
+    max-height:80vh;
+    overflow-y:auto;
+    background:white;
+    padding:20px;
+    border-radius:8px;
+    box-shadow:0 0 12px rgba(0,0,0,0.3);
+    z-index:9999;">
+    <h3>Edit Appointment</h3>
+
+    <form method="post" action="" id="editAppointmentForm">
+        {% csrf_token %}
+
+        <input type="hidden" id="appointment_id" name="appointment_id">
+
+        <label for="appointment_date">Date:</label>
+        <input class="form-control" type="datetime-local"
+               id="appointment_date" name="appointment_date">
+
+        <label for="appointment_status">Status:</label>
+        <select class="form-control" id="appointment_status" name="status">
+            <option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="cancelled">Cancelled</option>
+            <option value="rescheduled">Rescheduled</option>
+        </select>
+
+        <label for="appointment_description">Description:</label>
+        <textarea class="form-control" id="appointment_description" name="description"></textarea>
+
+        <br>
+        <button class="btn btn-success btn-sm">Save</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeAppointmentEdit()">Cancel</button>
+    </form>
+</div>
+
+
+<script>
+function openAppointmentEdit(id, date, status, desc) {
+    document.getElementById("editAppointmentBox").style.display = "block";
+
+    document.getElementById("appointment_id").value = id;
+    document.getElementById("appointment_date").value = date.replace(" ", "T");
+    document.getElementById("appointment_status").value = status;
+    document.getElementById("appointment_description").value = desc;
+
+    // IMPORTANT FIX – use Django URL (no hardcoded paths)
+    document.getElementById("editAppointmentForm").action =
+        "{% url 'admin_appointment_edit' 0 %}".replace("0", id);
+}
+
+function closeAppointmentEdit() {
+    document.getElementById("editAppointmentBox").style.display = "none";
+}
+</script>
+
+{% endblock %}

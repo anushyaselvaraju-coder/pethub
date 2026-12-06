@@ -1,0 +1,10 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<div class="container mt-5">
+    <div class="alert alert-danger text-center">
+        <h4>Error</h4>
+        <p>{{ message }}</p>
+        <a href="{% url 'pet_list' %}" class="btn btn-primary">Back to Pets</a>
+    </div>
+</div>
+{% endblock %}

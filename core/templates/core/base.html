@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PetHub{% endblock %}</title>
+    {% load static %}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+    <style>
+        .hero-section {
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+        }
+        .hero-title {
+            font-size: 4rem;
+            font-weight: 700;
+            color: #2e8b57;
+            margin-bottom: 1rem;
+        }
+        .hero-subtitle {
+            font-size: 1.5rem;
+            color: #555;
+            margin-bottom: 3rem;
+        }
+        .btn-hero {
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            margin: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary px-3">
+        <a class="navbar-brand fw-bold" href="/">
+            <i class="bi bi-house-door-fill"></i> PetHub
+        </a>
+
+        <div class="collapse navbar-collapse justify-content-end">
+            <ul class="navbar-nav">
+
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'pet_list' %}">
+                        <i class="bi bi-collection"></i> Browse Pets
+                    </a>
+                </li>
+                 {% if request.user.profile.role == "admin" %}
+                    <a href="{% url 'admin_dashboard' %}" class="nav-link">Admin Dashboard</a>
+                    {% endif %}
+
+                <!-- Notifications -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link position-relative dropdown-toggle" href="#" id="notifDropdown" data-bs-toggle="dropdown">
+                        <i class="bi bi-bell" style="font-size: 1.4rem;"></i>
+
+                        {% if request.user.is_authenticated and notification_count > 0 %}
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                {{ notification_count }}
+                            </span>
+                        {% endif %}
+                    </a>
+
+                    <ul class="dropdown-menu dropdown-menu-end" style="width: 300px;">
+                        {% if request.user.is_authenticated %}
+                            {% for n in request.user.notifications.all|slice:":5" %}
+                                <li>
+                                    <a class="dropdown-item {% if not n.is_read %}fw-bold{% endif %}"
+                                       href="{% if n.url %}{{ n.url }}{% else %}#{% endif %}">
+                                        {{ n.message }}<br>
+                                        <small class="text-muted">{{ n.created_at|timesince }} ago</small>
+                                    </a>
+                                </li>
+                            {% empty %}
+                                <li><span class="dropdown-item">No notifications</span></li>
+                            {% endfor %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-center" href="{% url 'notifications' %}">View All</a></li>
+                        {% else %}
+                            <li><span class="dropdown-item">Login to see notifications</span></li>
+                        {% endif %}
+                    </ul>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'profile' %}">
+                        <i class="bi bi-person-circle"></i> Profile
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'logout' %}">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </a>
+                </li>
+
+            </ul>
+        </div>
+    </nav>
+
+    <!-- MESSAGES -->
+    {% if messages %}
+<div class="container mt-3">
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            {{ message }}
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+    <!-- MAIN CONTENT BLOCK -->
+    <div class="container-fluid p-0">
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

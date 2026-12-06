@@ -1,0 +1,33 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h3 class="mb-3">
+        <i class="bi bi-chat-dots"></i> Chat for Appointment #{{ appointment.id }}
+    </h3>
+
+    <div class="card shadow">
+        <div class="card-body" style="height: 350px; overflow-y: auto;">
+            
+            {% for msg in messages_qs %}
+                <div class="mb-2">
+                    <strong>{{ msg.sender.username }}:</strong>
+                    {{ msg.message }}
+                    <small class="text-muted">{{ msg.timestamp|date:"H:i" }}</small>
+                </div>
+            {% empty %}
+                <p class="text-muted">No messages yet.</p>
+            {% endfor %}
+            
+        </div>
+    </div>
+
+    <form method="POST" class="mt-3">
+        {% csrf_token %}
+        <textarea name="message" class="form-control" rows="2" placeholder="Type a message..."></textarea>
+        <button class="btn btn-primary mt-2">Send</button>
+    </form>
+
+</div>
+{% endblock %}

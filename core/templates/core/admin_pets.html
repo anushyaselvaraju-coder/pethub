@@ -1,0 +1,150 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<h1>All Pets</h1>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Breed</th>
+            <th>Age</th>
+            <th>Price</th>
+            <th>Available</th>
+            <th>Vendor</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for p in pets %}
+        <tr>
+            <td>{{ p.id }}</td>
+            <td>{{ p.name }}</td>
+            <td>{{ p.pet_type }}</td>
+            <td>{{ p.breed }}</td>
+            <td>{{ p.age }}</td>
+            <td>{{ p.price }}</td>
+            <td>{{ p.available|yesno:"Yes,No" }}</td>
+            <td>{{ p.vendor.username }}</td>
+
+            <td>
+
+                <!-- DELETE BUTTON -->
+                <form action="{% url 'admin_pet_delete' p.id %}" 
+                      method="post"
+                      style="display:inline; background:none; border:none; padding:0; margin:0;">
+                    {% csrf_token %}
+
+                    <label for="delete-btn-{{p.id}}" class="visually-hidden">Delete Pet</label>
+                    <button id="delete-btn-{{p.id}}" type="submit"
+                            class="btn btn-danger btn-sm"
+                            onclick="return confirm('Are you sure you want to delete this pet?');">
+                        Delete
+                    </button>
+                </form>
+
+                <!-- EDIT BUTTON -->
+                <label for="edit-btn-{{p.id}}" class="visually-hidden">Edit Pet</label>
+                <button id="edit-btn-{{p.id}}" class="btn btn-primary btn-sm ms-1"
+                        onclick="openPetEdit('{{ p.id }}',
+                                             '{{ p.name }}',
+                                             '{{ p.pet_type }}',
+                                             '{{ p.breed }}',
+                                             '{{ p.age }}',
+                                             '{{ p.price }}',
+                                             '{{ p.available }}')">
+                    Edit
+                </button>
+
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+
+<!-- EDIT PET POPUP -->
+<div id="editPetBox" style="
+    display:none;
+    position:fixed;
+    top:10%;
+    left:50%;
+    transform:translateX(-50%);
+    width:380px;
+    max-height:80vh;
+    overflow-y:auto;
+    background:white;
+    padding:20px;
+    border-radius:8px;
+    box-shadow:0 0 10px rgba(0,0,0,0.3);
+    z-index:9999;">
+
+    <h3>Edit Pet</h3>
+
+    <form method="post" action="" id="editPetForm">
+        {% csrf_token %}
+
+        <label for="pet_name" class="form-label">Name:</label>
+        <input type="text" class="form-control" id="pet_name" name="name">
+
+        <label for="pet_type" class="form-label">Pet Type:</label>
+        <select class="form-control" id="pet_type" name="pet_type">
+            <option value="dog">Dog</option>
+            <option value="cat">Cat</option>
+            <option value="bird">Bird</option>
+            <option value="fish">Fish</option>
+            <option value="other">Other</option>
+        </select>
+
+        <label for="pet_breed" class="form-label">Breed:</label>
+        <input type="text" class="form-control" id="pet_breed" name="breed">
+
+        <label for="pet_age" class="form-label">Age:</label>
+        <input type="number" class="form-control" id="pet_age" name="age">
+
+        <label for="pet_price" class="form-label">Price:</label>
+        <input type="number" class="form-control" id="pet_price" name="price">
+
+        <label for="pet_available" class="form-label">Available:</label>
+        <select class="form-control" id="pet_available" name="available">
+            <option value="True">Yes</option>
+            <option value="False">No</option>
+        </select>
+
+        <br>
+        <button class="btn btn-success btn-sm">Save</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closePetEdit()">Cancel</button>
+    </form>
+
+</div>
+
+
+
+<script>
+function openPetEdit(id, name, type, breed, age, price, available) {
+
+    document.getElementById("editPetBox").style.display = "block";
+
+    document.getElementById("pet_name").value = name;
+    document.getElementById("pet_type").value = type;
+    document.getElementById("pet_breed").value = breed;
+    document.getElementById("pet_age").value = age;
+    document.getElementById("pet_price").value = price;
+
+    // Fix availability dropdown
+    document.getElementById("pet_available").value =
+        (available === "True") ? "True" : "False";
+
+    document.getElementById("editPetForm").action =
+        "/app/admin-dashboard/pets/edit/" + id + "/";
+}
+
+function closePetEdit() {
+    document.getElementById("editPetBox").style.display = "none";
+}
+</script>
+
+{% endblock %}

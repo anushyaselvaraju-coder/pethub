@@ -1,0 +1,35 @@
+{% extends "core/base.html" %}
+
+{% block title %}Reschedule Appointment{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Reschedule Appointment</h2>
+
+    <div class="card p-4 shadow-sm">
+        <form method="POST" action="{% url 'reschedule_appointment_submit' pk=appointment.pk %}">
+
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label for="pet_field" class="form-label"><strong>Pet:</strong></label>
+                <input id="pet_field" type="text" class="form-control" value="{{ appointment.pet.name }}" disabled>
+            </div>
+
+            <div class="mb-3">
+                <label for="owner_field" class="form-label"><strong>Owner:</strong></label>
+                <input id="owner_field" type="text" class="form-control" value="{{ appointment.user.username }}" disabled>
+            </div>
+
+            <div class="mb-3">
+                <label for="date" class="form-label"><strong>New Date & Time</strong></label>
+                <input type="datetime-local" name="date" id="date" class="form-control"
+                       value="{{ appointment.appointment_date|date:'Y-m-d\\TH:i' }}" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Reschedule</button>
+            <a href="{% url 'profile' %}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

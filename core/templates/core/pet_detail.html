@@ -1,0 +1,157 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ pet.name }} - PetHub{% endblock %}
+
+{% block content %}
+<div class="container detail">
+    <div class="pet-image">
+        {% if pet.image %}
+            <img src="{{ pet.image.url }}" alt="{{ pet.name }}" 
+                 style="max-width:400px; height:auto; border-radius:12px;">
+        {% else %}
+            <div class="no-image">No Image</div>
+        {% endif %}
+    </div>
+
+    <div class="pet-details">
+        <h1>{{ pet.name }}</h1>
+        <p><strong>Type:</strong> {{ pet.pet_type|title }}</p>
+        <p><strong>Breed:</strong> {{ pet.breed|default:"N/A" }}</p>
+
+        <p><strong>Price:</strong> 
+            <span style="font-size:24px; color:#28a745;">${{ pet.price }}</span>
+        </p>
+
+        {% if user.is_authenticated and pet.vendor == user %}
+            <a href="{% url 'pet_delete' pet.pk %}" class="btn btn-blue-outline">
+               Delete Pet
+            </a>
+        {% endif %}
+
+        <p><strong>Description:</strong><br>{{ pet.description|default:"No description." }}</p>
+        <p><strong>Vendor:</strong>
+            <a href="{% url 'vendor_public_profile' pet.vendor.id %}" class="btn btn-outline-primary btn-sm">
+            View Vendor Profile
+            </a>
+        </p>
+
+        <a href="{% url 'pet_list' %}" class="btn-back-blue">Back to Pets</a>
+
+        <a href="{% url 'payment_page' pet.pk %}" class="btn-buy-blue">
+            Buy Now
+        </a>
+    </div>
+</div>
+
+<style>
+    .container.detail { 
+        max-width: 900px; 
+        margin: 40px auto; 
+        display: flex; 
+        gap: 30px; 
+        flex-wrap: wrap; 
+    }
+
+    .no-image { 
+        width: 400px; height: 300px; background: #eee; 
+        display: flex; align-items: center; justify-content: center; 
+        font-size: 18px; color: #555; border-radius: 12px; 
+    }
+
+    .pet-details { flex: 1; min-width: 300px; }
+
+    .btn-buy-blue {
+        display: inline-block;
+        background: #007bff;
+        color: white !important;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: bold;
+        margin-top: 10px;
+    }
+    .btn-buy-blue:hover { background: #0065d1; }
+
+    .btn-back-blue {
+        display: inline-block;
+        background: #e6f0ff;
+        color: #0056b3 !important;
+        padding: 12px 24px;
+        border-radius: 8px;
+        margin-right: 10px;
+        font-weight: bold;
+    }
+    .btn-back-blue:hover { background: #d4e5ff; }
+
+    .btn-blue-outline {
+        display: inline-block;
+        padding: 10px 20px;
+        border: 2px solid #007bff;
+        background: white;
+        color: #004085 !important; 
+        font-weight: bold;
+        border-radius: 8px;
+        margin-bottom: 15px;
+    }
+    .btn-blue-outline:hover {
+        background: #007bff;
+        color: #f8f9fa !important;
+    }
+</style>
+
+<hr>
+
+<h3>Customer Feedback</h3>
+
+{% if feedback_list %}
+    {% for fb in feedback_list %}
+        <div class="feedback-box" style="padding:12px; border:1px solid #ddd; border-radius:8px; margin-bottom:15px;">
+            
+            <!-- Header row: left = user+rating, right = delete button -->
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <div>
+                    <strong>{{ fb.user.username }}</strong>
+                    <span style="color:gold; font-weight:bold;">⭐ {{ fb.rating }}/5</span>
+                </div>
+
+                {% if fb.user == request.user %}
+                    <form action="{% url 'delete_feedback' fb.pk %}" method="post" class="m-0 p-0">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-danger">
+                            Delete
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+
+            <p class="mb-1">{{ fb.comment }}</p>
+            <small class="text-muted">{{ fb.created_at }}</small>
+        </div>
+    {% endfor %}
+{% else %}
+    <p>No feedback yet.</p>
+{% endif %}
+
+{% if user.is_authenticated %}
+    <hr>
+    <h4>Leave Your Feedback</h4>
+
+    <form method="POST">
+        {% csrf_token %}
+        <label for="rating"><strong>Rating:</strong></label>
+        <select name="rating" id="rating" class="form-control" required style="max-width:150px;">
+            <option value="5">⭐ 5 - Excellent</option>
+            <option value="4">⭐ 4 - Good</option>
+            <option value="3">⭐ 3 - Average</option>
+            <option value="2">⭐ 2 - Poor</option>
+            <option value="1">⭐ 1 - Very Bad</option>
+        </select>
+
+        <label for="comment" class="mt-3"><strong>Comment:</strong></label>
+        <textarea id="comment" name="comment" class="form-control" rows="3" required></textarea>
+
+        <button type="submit" class="btn btn-primary mt-3">Submit Feedback</button>
+    </form>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container">
+    <h2>Buy {{ pet.name }}</h2>
+    <div class="pet-preview">
+        {% if pet.image %}
+            <img src="{{ pet.image.url }}" alt="{{ pet.name }}">
+        {% else %}
+            <div class="no-image">No Image</div>
+        {% endif %}
+        <div class="pet-info">
+            <p><strong>Type:</strong> {{ pet.pet_type|title }}</p>
+            <p><strong>Breed:</strong> {{ pet.breed|default:"N/A" }}</p>
+            <p><strong>Price:</strong> <span style="font-size:24px; color:#28a745;">${{ pet.price }}</span></p>
+        </div>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Place Order</button>
+        <a href="{% url 'pet_list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+
+<style>
+.container {
+    max-width: 700px;
+    margin: 40px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+h2 {
+    text-align: center;
+    color: #007bff;
+    margin-bottom: 25px;
+}
+.pet-preview {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 30px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    flex-wrap: wrap;
+}
+.pet-preview img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+.no-image {
+    width: 150px;
+    height: 150px;
+    background: #eee;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #999;
+    font-size: 14px;
+    border-radius: 8px;
+}
+.pet-info {
+    flex: 1;
+    min-width: 200px;
+}
+.pet-info p {
+    margin: 8px 0;
+    font-size: 16px;
+}
+form p {
+    margin-bottom: 18px;
+}
+label {
+    font-weight: bold;
+    display: block;
+    margin-bottom: 6px;
+}
+input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 16px;
+}
+.btn {
+    padding: 12px 24px;
+    margin: 10px 5px 0 0;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    text-decoration: none;
+    display: inline-block;
+}
+.btn-primary {
+    background: #007bff;
+    color: white;
+}
+.btn-primary:hover {
+    background: #0056b3;
+}
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+.btn-secondary:hover {
+    background: #5a6268;
+}
+</style>
+{% endblock %}

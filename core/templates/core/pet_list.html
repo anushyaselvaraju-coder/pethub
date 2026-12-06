@@ -1,0 +1,75 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Browse Pets - PetHub{% endblock %}
+
+{% block content %}
+
+<!-- SEARCH BAR -->
+<div class="container mt-4">
+    <form method="GET" class="mb-4">
+        <div class="input-group input-group-lg">
+            <input type="text" name="q" class="form-control"
+                   placeholder="Search pets by name..."
+                   value="{{ query }}">
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-search"></i>
+            </button>
+        </div>
+    </form>
+</div>
+
+
+
+<!-- PET LIST -->
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>All the pets</h2>
+
+        {% if user.is_authenticated and user.profile.role == 'vendor' %}
+            <a href="{% url 'pet_create' %}" class="btn btn-success">Add Pet</a>
+        {% endif %}
+    </div>
+
+    {% if pets %}
+        <div class="pet-grid">
+            {% for pet in pets %}
+                <div class="pet-card">
+                    {% if pet.image %}
+                        <img src="{{ pet.image.url }}" alt="{{ pet.name }}" class="pet-img">
+                    {% else %}
+                        <div class="pet-img bg-light d-flex align-items-center justify-content-center text-muted">
+                            No Image
+                        </div>
+                    {% endif %}
+
+                    <div class="p-3">
+                        <h5>{{ pet.name }}</h5>
+                        <p><strong>Type:</strong> {{ pet.get_pet_type_display }}</p>
+                        <p><strong>Breed:</strong> {{ pet.breed }}</p>
+                        <p><strong>Price:</strong> <span style="color:#28a745; font-weight:bold;">${{ pet.price }}</span></p>
+
+                        <a href="{% url 'pet_detail' pet.pk %}" class="btn btn-primary w-100">View Details</a>
+
+                        {% if user.is_authenticated and user.profile.role == 'vendor' and pet.vendor == user %}
+                            <a href="{% url 'pet_update' pet.pk %}" class="btn btn-outline-secondary w-100 mt-2">Edit</a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-center text-muted mt-5">No pets available.</p>
+    {% endif %}
+</div>
+
+<style>
+.container { max-width: 1200px; margin: 40px auto; padding: 20px; }
+h2 { text-align: center; color: #007bff; margin-bottom: 30px; }
+.pet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.pet-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: 0.2s; }
+.pet-card:hover { transform: translateY(-5px); }
+.pet-img { width: 100%; height: 200px; object-fit: cover; }
+</style>
+
+{% endblock %}
